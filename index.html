@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire Santé Cocooning</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    background: #f0ece7;
+    color: #333;
+    margin: 0;
+    padding: 0 10px;
+}
+h1 {
+    text-align: center;
+    color: #5d3a00;
+    margin-top: 20px;
+    font-family: 'Georgia', serif;
+}
+.section {
+    background: #fff8f0;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.question {
+    margin-bottom: 15px;
+    padding: 10px;
+    border-left: 4px solid #f1c27d;
+    border-radius: 8px;
+    background: #fffaf5;
+}
+label {
+    margin-right: 15px;
+    cursor: pointer;
+}
+input[type="radio"] {
+    margin-right: 5px;
+}
+button {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #f1a661;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    transition: 0.3s;
+}
+button:hover {
+    background: #d9893f;
+}
+canvas {
+    margin-top: 30px;
+    background: #fff8f0;
+    border-radius: 15px;
+    padding: 15px;
+}
+</style>
+</head>
+<body>
+
+<h1>Questionnaire Santé Globale</h1>
+
+<form id="questionnaire">
+
+<div class="section">
+<h2>Questions</h2>
+
+<script>
+const selectedQs = [
+{num:1,text:"Inconfort stomacal"},
+{num:2,text:"Congestion pulmonaire"},
+{num:3,text:"Déshydratation ou soif"},
+{num:5,text:"Problèmes de circulation"},
+{num:6,text:"Troubles intestinaux"},
+{num:9,text:"Enrouement ou laryngite"},
+{num:10,text:"Pieds gonflés"},
+{num:11,text:"Fats hard to digest"},
+{num:12,text:"Transpiration facile"},
+{num:13,text:"Intolérance à l'alcool"},
+{num:14,text:"Constipation"},
+{num:15,text:"Boutons ou herpès"},
+{num:16,text:"Nez qui coule ou sécheresse"},
+{num:18,text:"Otalgies (douleurs oreilles)"},
+{num:19,text:"Sommeil agité"},
+{num:20,text:"Ballonnements abdominaux"},
+{num:22,text:"Mucus dans la gorge"},
+{num:23,text:"Sensibilité au toucher"},
+{num:24,text:"Sensibilité à l'air froid"},
+{num:25,text:"Grincement des dents"},
+{num:26,text:"Sautes d'humeur"},
+{num:27,text:"Envie de sucre"},
+{num:28,text:"Envie de glucides"},
+{num:29,text:"Gencives qui saignent facilement"},
+{num:30,text:"Éruptions cutanées"},
+{num:35,text:"Envie de sucre"},
+{num:36,text:"Nausées"},
+{num:37,text:"Eczéma ou peau sèche"},
+{num:38,text:"Sensibilité auditive"},
+{num:40,text:"Céphalées au soleil"},
+{num:41,text:"Perte de libido"},
+{num:42,text:"Film ou enduit sur la langue"},
+{num:43,text:"Symptômes allergiques"},
+{num:45,text:"Symptômes tunnel carpien"},
+{num:46,text:"Manque d'équilibre"},
+{num:47,text:"Symptômes grippaux"},
+{num:48,text:"Douleur arthritique"},
+{num:49,text:"Fatigué et irritable"},
+{num:51,text:"Cicatrices sensibles"},
+{num:52,text:"Manque de coordination"},
+{num:53,text:"Douleurs corporelles"},
+{num:55,text:"Rhume des foins"},
+{num:57,text:"Démangeaisons localisées"},
+{num:58,text:"Reflux acide"},
+{num:59,text:"Pression sinus / tête"},
+{num:60,text:"Douleur musculaire / spasmes"},
+{num:61,text:"Manque d'intérêt pour ce qui rend heureux"},
+{num:62,text:"Cauchemars"}
+];
+
+selectedQs.forEach(q=>{
+    document.write('<div class="question">');
+    document.write('<p>'+q.num+'. '+q.text+'</p>');
+    document.write('<label><input type="radio" name="q'+q.num+'" value="0" required> Rare / Jamais</label>');
+    document.write('<label><input type="radio" name="q'+q.num+'" value="1"> 1-3 fois/mois</label>');
+    document.write('<label><input type="radio" name="q'+q.num+'" value="2"> +1 fois/semaine</label>');
+    document.write('</div>');
+});
+</script>
+
+</div>
+
+<button type="button" onclick="calculerScores()">Voir les résultats</button>
+</form>
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+function calculerScores(){
+    const form = document.getElementById('questionnaire');
+    const scores = {digestif:0, circulatoire:0, sommeil:0, emotion:0, reproductif:0, musculo:0, nerveux:0, divers:0};
+
+    const digestifQs = [1,3,6,11,14,20,22,27,28,36,37,58];
+    const sommeilQs = [19,62];
+    const emotionQs = [26,49,61];
+    const reproductifQs = [41];
+    const musculoQs = [48,53,60];
+    const nerveuxQs = [45,46];
+    const circulatoireQs = [5,10,12,13,16,18,38,40,42,43,47,55,57,59];
+    const diversQs = [9,15,23,24,25,29,30,35,36,37];
+
+    const addScores = (arr,theme)=>{ arr.forEach(i=>{scores[theme]+=parseInt(form['q'+i].value);}); };
+    addScores(digestifQs,'digestif');
+    addScores(sommeilQs,'sommeil');
+    addScores(emotionQs,'emotion');
+    addScores(reproductifQs,'reproductif');
+    addScores(musculoQs,'musculo');
+    addScores(nerveuxQs,'nerveux');
+    addScores(circulatoireQs,'circulatoire');
+    addScores(diversQs,'divers');
+
+    const couleur = v=>{if(v<=4) return 'green'; else if(v<=10) return 'orange'; else return 'red';};
+
+    const ctx = document.getElementById('chart').getContext('2d');
+    if(window.myChart) window.myChart.destroy();
+    window.myChart = new Chart(ctx,{
+        type:'bar',
+        data:{
+            labels:Object.keys(scores),
+            datasets:[{label:'Score par thème',data:Object.values(scores),backgroundColor:Object.values(scores).map(v=>couleur(v))}]
+        },
+        options:{scales:{y:{beginAtZero:true}}}
+    });
+}
+</script>
+
+</body>
+</html>
